@@ -5,6 +5,11 @@ Thumbs.db
 # Настройки редактора
 .vscode/
 
+# Зависимости и сборка
+node_modules/
+dist/
+*.local
+
 # Логи
 *.log
 
