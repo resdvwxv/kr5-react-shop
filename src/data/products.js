@@ -24,7 +24,7 @@ export const products = [
     price: 2500,
     discountPercent: 0,
     rating: 4.5,
-    isAvailable: true,
+    isAvailable: false,
     shortDescription: 'Маркер надёжности и личной эффективности',
     description:
       'Обязательный атрибут для тех, с кем можно иметь дело в Медном граде. Главный показатель личной эффективности и надёжности от Большого Алмаза.',
