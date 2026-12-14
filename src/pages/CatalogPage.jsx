@@ -1,14 +1,28 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import CatalogControls from '../components/CatalogControls';
 import ProductList from '../components/ProductList';
 import { products } from '../data/products';
 import { getPreparedProducts } from '../utils/productUtils';
 
+const ADDED_COUNT_STORAGE_KEY = 'kr5-react-shop-added-count';
+
 function CatalogPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortType, setSortType] = useState('default');
-  const [addedCount, setAddedCount] = useState(0);
+  // Lazy initializer: читаем сохранённый счётчик только при первом рендере
+  const [addedCount, setAddedCount] = useState(() => {
+    const savedCount = localStorage.getItem(ADDED_COUNT_STORAGE_KEY);
+    if (!savedCount) {
+      return 0;
+    }
+    return Number(savedCount) || 0;
+  });
+
+  // Сохраняем счётчик добавленных товаров в localStorage
+  useEffect(() => {
+    localStorage.setItem(ADDED_COUNT_STORAGE_KEY, String(addedCount));
+  }, [addedCount]);
 
   // Производный список: вычисляется из данных и состояния при каждом рендере
   const visibleProducts = getPreparedProducts(
