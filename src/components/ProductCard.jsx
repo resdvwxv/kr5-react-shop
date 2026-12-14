@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { categoryLabels } from '../data/products';
 
 function ProductCard({ product, onAddToCart }) {
@@ -15,7 +16,11 @@ function ProductCard({ product, onAddToCart }) {
       )}
       <div className="product-card__body">
         {product.badge && <span className="product-card__badge">{product.badge}</span>}
-        <h3 className="product-card__title">{product.title}</h3>
+        <h3 className="product-card__title">
+          <Link className="product-card__title-link" to={`/catalog/${product.id}`}>
+            {product.title}
+          </Link>
+        </h3>
         <p className="product-card__category">
           {categoryLabels[product.category] || product.category}
         </p>
@@ -27,14 +32,19 @@ function ProductCard({ product, onAddToCart }) {
         <p className="product-card__status">
           {product.isAvailable ? 'В наличии' : 'Нет в наличии'}
         </p>
-        <button
-          className="product-card__button"
-          type="button"
-          disabled={!product.isAvailable}
-          onClick={() => onAddToCart(product)}
-        >
-          {product.isAvailable ? 'Добавить' : 'Недоступно'}
-        </button>
+        <div className="product-card__actions">
+          <Link className="product-card__link" to={`/catalog/${product.id}`}>
+            Подробнее
+          </Link>
+          <button
+            className="product-card__button"
+            type="button"
+            disabled={!product.isAvailable}
+            onClick={() => onAddToCart(product)}
+          >
+            {product.isAvailable ? 'Добавить' : 'Недоступно'}
+          </button>
+        </div>
       </div>
     </article>
   );
