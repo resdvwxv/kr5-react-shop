@@ -8,13 +8,15 @@ import {
   Typography
 } from '@mui/material';
 import { NavLink } from 'react-router-dom';
+import { useCart } from '../context/cartContext';
 
 function Header() {
   // Активный маршрут показываем вариант contained, остальные — text
   const getButtonVariant = ({ isActive }) => (isActive ? 'contained' : 'text');
+  const { totalCount } = useCart();
 
   return (
-    <AppBar position="static">
+    <AppBar position="sticky">
       <Toolbar sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
         <Box sx={{ flexGrow: 1 }}>
           <Typography variant="h6" component="h1">
@@ -55,7 +57,7 @@ function Header() {
           color="inherit"
           variant={getButtonVariant}
           startIcon={
-            <Badge badgeContent={0} color="secondary">
+            <Badge badgeContent={totalCount} color="error">
               <ShoppingCartIcon />
             </Badge>
           }

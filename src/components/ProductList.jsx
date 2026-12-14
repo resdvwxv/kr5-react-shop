@@ -1,9 +1,12 @@
 import { Alert, Box } from '@mui/material';
 import ProductCard from './ProductCard';
 
-function ProductList({ products, onAddToCart }) {
+function ProductList({
+  products,
+  emptyMessage = 'По выбранным условиям товары не найдены.'
+}) {
   if (products.length === 0) {
-    return <Alert severity="info">По выбранным условиям товары не найдены.</Alert>;
+    return <Alert severity="info">{emptyMessage}</Alert>;
   }
 
   return (
@@ -16,11 +19,7 @@ function ProductList({ products, onAddToCart }) {
         }}
       >
         {products.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            onAddToCart={onAddToCart}
-          />
+          <ProductCard key={product.id} product={product} />
         ))}
       </Box>
     </Box>

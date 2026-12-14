@@ -12,10 +12,13 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Link, useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { getProductById } from '../api/productsApi';
+import { useCart } from '../context/cartContext';
 import { categoryLabels } from '../data/categories';
+import { formatPrice, getFinalPrice } from '../utils/productUtils';
 
 function ProductPage() {
   const { productId } = useParams();
+  const { addToCart, items } = useCart();
   const [product, setProduct] = useState(null);
   const [loadState, setLoadState] = useState('loading');
   const [errorMessage, setErrorMessage] = useState('');
@@ -101,7 +104,9 @@ function ProductPage() {
     );
   }
 
-  const formattedPrice = `${product.price.toLocaleString('ru-RU')} кукичей`;
+  const hasDiscount = product.discountPercent > 0;
+  const cartItem = items.find((item) => item.id === product.id);
+  const inCartQuantity = cartItem ? cartItem.quantity : 0;
 
   return (
     <main>
@@ -125,7 +130,7 @@ function ProductPage() {
                 style={{
                   objectFit: 'cover',
                   borderRadius: 8,
-                  backgroundColor: '#f1f5f9'
+                  backgroundColor: '#f7f7f7'
                 }}
               />
             )}
@@ -139,19 +144,46 @@ function ProductPage() {
                 sx={{ alignSelf: 'flex-start' }}
               />
               <Typography>{product.description}</Typography>
-              <Typography variant="h6" component="p">
-                Цена: {formattedPrice}
-              </Typography>
+              {/* Цена со скидкой: итоговая красным, старая — зачёркнутая (стиль КР №4) */}
+              {hasDiscount ? (
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
+                  <Typography variant="h6" component="p" color="error.main">
+                    Цена: {formatPrice(getFinalPrice(product))}
+                  </Typography>
+                  <Typography
+                    component="span"
+                    color="text.secondary"
+                    sx={{ textDecoration: 'line-through' }}
+                  >
+                    {formatPrice(product.price)}
+                  </Typography>
+                </Stack>
+              ) : (
+                <Typography variant="h6" component="p">
+                  Цена: {formatPrice(product.price)}
+                </Typography>
+              )}
               <Typography>Рейтинг: ⭐ {product.rating}</Typography>
               <Typography>
                 Статус: {product.isAvailable ? 'В наличии' : 'Нет в наличии'}
               </Typography>
               <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
-                <Button component={Link} to="/order" variant="contained">
-                  Оставить заявку
+                <Button
+                  variant="contained"
+                  disabled={!product.isAvailable}
+                  onClick={() => addToCart(product)}
+                >
+                  {product.isAvailable
+                    ? inCartQuantity > 0
+                      ? `В корзине: ${inCartQuantity}. Добавить ещё`
+                      : 'Добавить в корзину'
+                    : 'Нет в наличии'}
                 </Button>
                 <Button component={Link} to="/cart" variant="outlined">
                   Перейти в корзину
+                </Button>
+                <Button component={Link} to="/order" variant="text">
+                  Оставить заявку
                 </Button>
               </Stack>
             </Stack>

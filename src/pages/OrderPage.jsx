@@ -1,15 +1,38 @@
-import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Button,
+  Checkbox,
+  Divider,
+  FormControlLabel,
+  MenuItem,
+  Paper,
+  Stack,
+  TextField,
+  Typography
+} from '@mui/material';
 import { useEffect, useState } from 'react';
 import FormField from '../components/FormField';
+import { useCart } from '../context/cartContext';
 import { validateOrderForm } from '../utils/formValidation';
+import { formatPrice, pluralize } from '../utils/productUtils';
 
 const ORDER_DRAFT_STORAGE_KEY = 'kr5-react-shop-order-draft';
+
+const TOPIC_OPTIONS = [
+  { value: 'product', label: 'Заказ товара' },
+  { value: 'consultation', label: 'Консультация' },
+  { value: 'delivery', label: 'Доставка' },
+  { value: 'other', label: 'Другое' }
+];
 
 const initialFormData = {
   name: '',
   email: '',
   phone: '',
-  comment: ''
+  comment: '',
+  topic: '',
+  agreement: false
 };
 
 function OrderPage() {
@@ -21,6 +44,7 @@ function OrderPage() {
   // не пишет в localStorage, иначе он затрёт сохранённый черновик
   // пустым начальным состоянием formData.
   const [isDraftLoaded, setIsDraftLoaded] = useState(false);
+  const { items, totalCount, totalAmount, clearCart } = useCart();
 
   // Ошибки — производное значение: вычисляются из formData при каждом рендере
   const errors = validateOrderForm(formData);
@@ -55,7 +79,12 @@ function OrderPage() {
       return;
     }
     const isFormEmpty =
-      !formData.name && !formData.email && !formData.phone && !formData.comment;
+      !formData.name &&
+      !formData.email &&
+      !formData.phone &&
+      !formData.comment &&
+      !formData.topic &&
+      !formData.agreement;
     if (isFormEmpty) {
       localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
     } else {
@@ -73,6 +102,15 @@ function OrderPage() {
     setFormMessage('');
   }
 
+  // Отдельный обработчик для чекбокса согласия
+  function handleAgreementChange(event) {
+    setFormData((prevFormData) => ({
+      ...prevFormData,
+      agreement: event.target.checked
+    }));
+    setFormMessage('');
+  }
+
   function handleSubmit(event) {
     event.preventDefault();
     setIsSubmitted(true);
@@ -85,7 +123,16 @@ function OrderPage() {
 
     // В реальном проекте здесь будет отправка данных на backend API
     console.table(formData);
-    setFormMessage('Заявка подготовлена. Данные выведены в консоль.');
+    const hadCartItems = items.length > 0;
+    if (hadCartItems) {
+      // Имитация оформления заказа: заявка «отправлена», корзина очищена
+      clearCart();
+    }
+    setFormMessage(
+      hadCartItems
+        ? 'Заявка подготовлена. Данные выведены в консоль, корзина очищена.'
+        : 'Заявка подготовлена. Данные выведены в консоль.'
+    );
     setMessageSeverity('success');
     localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
     setFormData(initialFormData);
@@ -110,6 +157,27 @@ function OrderPage() {
             Заполните форму. Данные сохраняются как черновик в браузере.
           </Typography>
         </Box>
+
+        {/* Товары из корзины: пользователь видит, что будет заказано */}
+        {items.length > 0 && (
+          <Paper variant="outlined" sx={{ p: 2, display: 'grid', gap: 1 }}>
+            <Typography variant="subtitle1" component="h3">
+              Заказ из корзины ({totalCount}{' '}
+              {pluralize(totalCount, 'товар', 'товара', 'товаров')})
+            </Typography>
+            {items.map((item) => (
+              <Typography key={item.id} variant="body2">
+                {item.title} × {item.quantity}
+              </Typography>
+            ))}
+            <Divider />
+            <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+              <Typography variant="subtitle2">Сумма заказа:</Typography>
+              <Typography variant="subtitle2">{formatPrice(totalAmount)}</Typography>
+            </Stack>
+          </Paper>
+        )}
+
         <Box
           component="form"
           onSubmit={handleSubmit}
@@ -142,6 +210,26 @@ function OrderPage() {
             onChange={handleFieldChange}
             placeholder="+7 999 000-00-00"
           />
+          <TextField
+            id="order-topic"
+            label="Тема заявки"
+            name="topic"
+            select
+            value={formData.topic}
+            onChange={handleFieldChange}
+            error={isSubmitted && Boolean(errors.topic)}
+            helperText={
+              (isSubmitted && errors.topic) ||
+              'Выберите тему: заказ товара, консультация или доставка'
+            }
+            fullWidth
+          >
+            {TOPIC_OPTIONS.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </TextField>
           <FormField
             label="Комментарий"
             name="comment"
@@ -151,6 +239,24 @@ function OrderPage() {
             placeholder="Кратко опишите задачу"
             as="textarea"
           />
+          <Box>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  id="order-agreement"
+                  name="agreement"
+                  checked={formData.agreement}
+                  onChange={handleAgreementChange}
+                />
+              }
+              label="Я согласен на обработку данных"
+            />
+            {isSubmitted && errors.agreement && (
+              <Typography variant="caption" color="error.main" role="alert">
+                {errors.agreement}
+              </Typography>
+            )}
+          </Box>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <Button variant="contained" type="submit">
               Отправить заявку

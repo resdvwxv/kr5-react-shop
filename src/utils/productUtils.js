@@ -44,3 +44,24 @@ export function getPreparedProducts(products, query, category, sortType) {
   result = sortProducts(result, sortType);
   return result;
 }
+
+// Форматирование цены (перенесено из КР №4, js/data.js formatPrice)
+export function formatPrice(price) {
+  return `${price.toLocaleString('ru-RU')} кукичей`;
+}
+
+// Итоговая цена с учётом скидки (перенесено из КР №4, calculateFinalPrice)
+export function getFinalPrice(product) {
+  const discountPercent = product.discountPercent || 0;
+  return Math.round(product.price * (1 - discountPercent / 100));
+}
+
+// Склонение слов: 1 товар, 2 товара, 5 товаров (перенесено из КР №4, js/catalog.js)
+export function pluralize(count, one, few, many) {
+  const abs = Math.abs(count) % 100;
+  const lastDigit = abs % 10;
+  if (abs > 10 && abs < 20) return many;
+  if (lastDigit > 1 && lastDigit < 5) return few;
+  if (lastDigit === 1) return one;
+  return many;
+}

@@ -29,5 +29,13 @@ export function validateOrderForm(formData) {
       'Комментарий должен содержать не менее 10 символов или быть пустым.';
   }
 
+  if (!formData.topic) {
+    errors.topic = 'Выберите тему заявки.';
+  }
+
+  if (!formData.agreement) {
+    errors.agreement = 'Необходимо согласие на обработку данных.';
+  }
+
   return errors;
 }

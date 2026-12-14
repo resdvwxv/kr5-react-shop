@@ -1,8 +1,16 @@
 /* Базовые сбросы в основном выполняет CssBaseline из Material UI.
-   Здесь оставлен только явный box-sizing. */
+   Здесь оставлен явный box-sizing и фон страницы из КР №4
+   (kr4-js-shop/css/style.css: цвет #cfc4de + паттерн glamorous.svg). */
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+body {
+  background-color: #cfc4de;
+  background-image: url('/images/glamorous.svg');
+  background-repeat: repeat;
+  background-size: 180px 180px;
 }

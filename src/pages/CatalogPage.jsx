@@ -10,9 +10,8 @@ import { useEffect, useState } from 'react';
 import { getProducts } from '../api/productsApi';
 import CatalogControls from '../components/CatalogControls';
 import ProductList from '../components/ProductList';
-import { getPreparedProducts } from '../utils/productUtils';
-
-const ADDED_COUNT_STORAGE_KEY = 'kr5-react-shop-added-count';
+import { useCart } from '../context/cartContext';
+import { getPreparedProducts, pluralize } from '../utils/productUtils';
 
 function CatalogPage() {
   const [products, setProducts] = useState([]);
@@ -23,14 +22,7 @@ function CatalogPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortType, setSortType] = useState('default');
-  // Lazy initializer: читаем сохранённый счётчик только при первом рендере
-  const [addedCount, setAddedCount] = useState(() => {
-    const savedCount = localStorage.getItem(ADDED_COUNT_STORAGE_KEY);
-    if (!savedCount) {
-      return 0;
-    }
-    return Number(savedCount) || 0;
-  });
+  const { totalCount } = useCart();
 
   // Загрузка товаров через API-слой.
   // AbortController отменяет незавершённый запрос при размонтировании.
@@ -62,11 +54,6 @@ function CatalogPage() {
     };
   }, [reloadKey]);
 
-  // Сохраняем счётчик добавленных товаров в localStorage
-  useEffect(() => {
-    localStorage.setItem(ADDED_COUNT_STORAGE_KEY, String(addedCount));
-  }, [addedCount]);
-
   // Производный список: вычисляется из загруженных данных при каждом рендере
   const visibleProducts = getPreparedProducts(
     products,
@@ -77,11 +64,6 @@ function CatalogPage() {
 
   function handleRetry() {
     setReloadKey((prevKey) => prevKey + 1);
-  }
-
-  function handleAddToCart(product) {
-    console.log(`Товар добавлен: ${product.title}`);
-    setAddedCount((prevCount) => prevCount + 1);
   }
 
   if (isLoading) {
@@ -121,7 +103,8 @@ function CatalogPage() {
             Найдено товаров: <strong>{visibleProducts.length}</strong>
           </Typography>
           <Typography>
-            Добавлено товаров: <strong>{addedCount}</strong>
+            В корзине: <strong>{totalCount}</strong>{' '}
+            {pluralize(totalCount, 'товар', 'товара', 'товаров')}
           </Typography>
         </Box>
         <CatalogControls
@@ -132,10 +115,7 @@ function CatalogPage() {
           onCategoryChange={setSelectedCategory}
           onSortChange={setSortType}
         />
-        <ProductList
-          products={visibleProducts}
-          onAddToCart={handleAddToCart}
-        />
+        <ProductList products={visibleProducts} />
       </Stack>
     </main>
   );
