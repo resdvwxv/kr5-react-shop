@@ -1,3 +1,14 @@
+import {
+  Box,
+  Button,
+  Card,
+  CardActions,
+  CardContent,
+  CardMedia,
+  Chip,
+  Stack,
+  Typography
+} from '@mui/material';
 import { Link } from 'react-router-dom';
 import { categoryLabels } from '../data/categories';
 
@@ -5,48 +16,69 @@ function ProductCard({ product, onAddToCart }) {
   const formattedPrice = `${product.price.toLocaleString('ru-RU')} кукичей`;
 
   return (
-    <article className="product-card">
+    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       {product.image && (
-        <img
-          className="product-card__image"
-          src={product.image}
+        <CardMedia
+          component="img"
+          height="180"
+          image={product.image}
           alt={product.title}
-          loading="lazy"
+          sx={{ objectFit: 'cover', bgcolor: 'action.disabledBackground' }}
         />
       )}
-      <div className="product-card__body">
-        {product.badge && <span className="product-card__badge">{product.badge}</span>}
-        <h3 className="product-card__title">
-          <Link className="product-card__title-link" to={`/catalog/${product.id}`}>
-            {product.title}
-          </Link>
-        </h3>
-        <p className="product-card__category">
-          {categoryLabels[product.category] || product.category}
-        </p>
-        {product.shortDescription && (
-          <p className="product-card__short-description">{product.shortDescription}</p>
-        )}
-        <p className="product-card__price">Цена: {formattedPrice}</p>
-        <p className="product-card__rating">Рейтинг: ⭐ {product.rating}</p>
-        <p className="product-card__status">
-          {product.isAvailable ? 'В наличии' : 'Нет в наличии'}
-        </p>
-        <div className="product-card__actions">
-          <Link className="product-card__link" to={`/catalog/${product.id}`}>
+      <CardContent sx={{ flexGrow: 1 }}>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ mb: 1, flexWrap: 'wrap' }}>
+          {product.badge && <Chip label={product.badge} color="warning" size="small" />}
+          <Chip
+            label={categoryLabels[product.category] || product.category}
+            size="small"
+            variant="outlined"
+          />
+        </Stack>
+        <Typography variant="h6" component="h3" gutterBottom>
+          {product.title}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          {product.shortDescription}
+        </Typography>
+        <Typography variant="h6" component="p" sx={{ mb: 1 }}>
+          {formattedPrice}
+        </Typography>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+          <Chip
+            label={product.isAvailable ? 'В наличии' : 'Нет в наличии'}
+            color={product.isAvailable ? 'success' : 'default'}
+            size="small"
+          />
+          <Chip
+            label={`Рейтинг ${product.rating}`}
+            color="secondary"
+            size="small"
+            variant="outlined"
+          />
+        </Stack>
+      </CardContent>
+      <CardActions sx={{ px: 2, pb: 2 }}>
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+          <Button
+            component={Link}
+            to={`/catalog/${product.id}`}
+            size="small"
+            variant="outlined"
+          >
             Подробнее
-          </Link>
-          <button
-            className="product-card__button"
-            type="button"
+          </Button>
+          <Button
+            size="small"
+            variant="contained"
             disabled={!product.isAvailable}
             onClick={() => onAddToCart(product)}
           >
             {product.isAvailable ? 'Добавить' : 'Недоступно'}
-          </button>
-        </div>
-      </div>
-    </article>
+          </Button>
+        </Box>
+      </CardActions>
+    </Card>
   );
 }
 

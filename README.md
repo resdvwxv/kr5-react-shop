@@ -27,19 +27,31 @@
 kr5-react-shop/
 ├── public/
 │   ├── images/            # изображения товаров
+│   ├── products.json      # mock-данные товаров (источник API-слоя)
 │   └── favicon.svg
 ├── src/
+│   ├── api/
+│   │   └── productsApi.js # API-слой: getProducts, getProductById
 │   ├── components/
 │   │   ├── CatalogControls.jsx
+│   │   ├── FormField.jsx
 │   │   ├── Header.jsx
 │   │   ├── ProductCard.jsx
 │   │   └── ProductList.jsx
 │   ├── data/
-│   │   └── products.js    # массив товаров (mock-данные)
+│   │   └── categories.js  # подписи категорий
 │   ├── pages/
-│   │   └── CatalogPage.jsx
+│   │   ├── CartPage.jsx
+│   │   ├── CatalogPage.jsx
+│   │   ├── HomePage.jsx
+│   │   ├── NotFoundPage.jsx
+│   │   ├── OrderPage.jsx
+│   │   └── ProductPage.jsx
+│   ├── theme/
+│   │   └── muiTheme.js    # тема Material UI
 │   ├── utils/
-│   │   └── productUtils.js # поиск, фильтрация, сортировка
+│   │   ├── formValidation.js # валидация формы заявки
+│   │   └── productUtils.js   # поиск, фильтрация, сортировка
 │   ├── App.jsx
 │   ├── App.css
 │   ├── index.css
@@ -238,6 +250,75 @@ GET /api/products/:id
 - `isLoading` — идёт загрузка;
 - `error` — текст ошибки;
 - `reloadKey` — повторная загрузка данных.
+
+## Практическая работа №24
+
+Тема: «Material UI в React-проекте интернет-магазина: карточки, форма заявки,
+сообщения и тема приложения».
+
+Установленные зависимости:
+
+- `@mui/material`;
+- `@emotion/react`;
+- `@emotion/styled`;
+- `@mui/icons-material`.
+
+Выполнено:
+
+- установлен Material UI и зависимости Emotion;
+- создан файл темы `src/theme/muiTheme.js` (`createTheme`);
+- подключены `ThemeProvider` и `CssBaseline` в `src/main.jsx`;
+- шапка переписана на `AppBar`, `Toolbar`, `Button`, `Badge`,
+  `ShoppingCartIcon`; навигация осталась на `NavLink`;
+- карточка товара переписана на `Card`, `CardMedia`, `CardContent`,
+  `CardActions`, `Chip`, `Button`, `Typography`;
+- управление каталогом переписано на `TextField`, `FormControl`,
+  `InputLabel`, `Select`, `MenuItem`;
+- форма заявки переписана на `Paper`, `TextField`, `Button`, `Alert`;
+- состояния загрузки каталога показаны через `CircularProgress`;
+- сообщения об ошибках и об успехе показываются через `Alert`;
+- главная, корзина и 404-страницы переписаны на `Card`, `Typography`,
+  `Button`, `Stack`;
+- контент страниц обёрнут в `Container maxWidth="lg"`;
+- старые CSS-стили компонентов удалены: в `App.css` и `index.css`
+  остались только базовые стили раскладки.
+
+## Тема приложения
+
+Тема описана в `src/theme/muiTheme.js`:
+
+- primary — синий (`#2563eb`);
+- secondary — фиолетовый (`#7c3aed`);
+- border radius — 10px;
+- системный шрифт.
+
+Тема подключена один раз в `src/main.jsx` через `ThemeProvider`,
+поэтому все компоненты используют одинаковые цвета, отступы и скругления.
+
+## Material UI-компоненты
+
+| Компонент | Где используется |
+|----|----|
+| `AppBar`, `Toolbar` | шапка приложения |
+| `Button`, `Badge` | навигация и действия |
+| `Card`, `CardMedia`, `CardContent` | карточка товара и страница товара |
+| `Chip` | категория, статус, бейдж товара |
+| `TextField`, `FormControl`, `Select` | каталог и форма заявки |
+| `CircularProgress` | состояния загрузки |
+| `Alert` | сообщения об ошибках и успехе |
+| `Container` | ограничение ширины контента |
+
+## Проверка после подключения Material UI
+
+- приложение запускается без ошибок;
+- CssBaseline не ломает вёрстку;
+- карточки товаров выглядят одинаково;
+- кнопки работают;
+- формы остаются controlled;
+- поиск, фильтр и сортировка продолжают работать;
+- загрузка и ошибки отображаются через MUI-компоненты;
+- маршрутизация продолжает работать;
+- сборка проекта завершается без ошибок.
 
 
 

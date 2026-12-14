@@ -1,86 +1,102 @@
-import { useEffect, useState } from 'react';
+import {
+  Alert,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  CircularProgress,
+  Stack,
+  Typography
+} from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { getProductById } from '../api/productsApi';
 import { categoryLabels } from '../data/categories';
 
 function ProductPage() {
   const { productId } = useParams();
   const [product, setProduct] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
+  const [loadState, setLoadState] = useState('loading');
+  const [errorMessage, setErrorMessage] = useState('');
 
-  // Загрузка товара через API-слой.
-  // Если пользователь открыл другой товар, productId изменится:
-  // старый запрос отменяется, новый запускается.
+  // Загрузка товара через API-слой
   useEffect(() => {
     const controller = new AbortController();
 
     async function loadProduct() {
+      setLoadState('loading');
+      setErrorMessage('');
+
       try {
-        setIsLoading(true);
-        setError('');
-        const loadedProduct = await getProductById(productId, {
+        const data = await getProductById(productId, {
           signal: controller.signal
         });
-        setProduct(loadedProduct);
-      } catch (err) {
-        // Ошибку отмены не показываем: запрос отменили намеренно
-        if (err.name === 'AbortError') {
+
+        if (!data) {
+          setProduct(null);
+          setLoadState('empty');
           return;
         }
-        setError(err.message || 'Не удалось загрузить товар.');
-      } finally {
-        setIsLoading(false);
+
+        setProduct(data);
+        setLoadState('ready');
+      } catch (error) {
+        if (error.name === 'AbortError') {
+          return;
+        }
+
+        setErrorMessage(error.message || 'Не удалось загрузить товар.');
+        setLoadState('error');
       }
     }
 
     loadProduct();
+
     return () => {
       controller.abort();
     };
-  }, [productId, reloadKey]);
+  }, [productId]);
 
-  function handleRetry() {
-    setReloadKey((prevKey) => prevKey + 1);
-  }
-
-  if (isLoading) {
+  if (loadState === 'loading') {
     return (
-      <main className="app-main">
-        <section className="product-page">
-          <p className="status-message" role="status">
+      <main>
+        <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
+          <CircularProgress />
+          <Typography component="p" role="status">
             Загрузка товара...
-          </p>
-        </section>
+          </Typography>
+        </Stack>
       </main>
     );
   }
 
-  if (error) {
+  if (loadState === 'error') {
     return (
-      <main className="app-main">
-        <section className="product-page">
-          <h2>Не удалось загрузить товар</h2>
-          <p className="status-message status-message--error">{error}</p>
-          <button className="button-link" type="button" onClick={handleRetry}>
-            Попробовать снова
-          </button>
-        </section>
-      </main>
-    );
-  }
-
-  if (!product) {
-    return (
-      <main className="app-main">
-        <section className="product-page">
-          <h2>Товар не найден</h2>
-          <p>Проверьте адрес страницы или вернитесь в каталог.</p>
-          <Link className="button-link" to="/catalog">
+      <main>
+        <Stack spacing={2}>
+          <Alert severity="error">
+            Не удалось загрузить товар: {errorMessage}
+          </Alert>
+          <Button component={Link} to="/catalog" variant="outlined">
             Вернуться в каталог
-          </Link>
-        </section>
+          </Button>
+        </Stack>
+      </main>
+    );
+  }
+
+  if (loadState === 'empty' || !product) {
+    return (
+      <main>
+        <Stack spacing={2}>
+          <Typography component="h2" variant="h5">
+            Товар не найден
+          </Typography>
+          <Button component={Link} to="/catalog" variant="contained">
+            Вернуться в каталог
+          </Button>
+        </Stack>
       </main>
     );
   }
@@ -88,45 +104,60 @@ function ProductPage() {
   const formattedPrice = `${product.price.toLocaleString('ru-RU')} кукичей`;
 
   return (
-    <main className="app-main">
-      <section className="product-page">
-        <Link className="back-link" to="/catalog">
-          ← Назад в каталог
-        </Link>
-        <article className="product-details">
-          {product.image && (
-            <img
-              className="product-details__image"
-              src={product.image}
-              alt={product.title}
-            />
-          )}
-          <div className="product-details__content">
-            {product.badge && (
-              <span className="product-card__badge">{product.badge}</span>
+    <main>
+      <Stack spacing={2}>
+        <Button
+          component={Link}
+          to="/catalog"
+          variant="text"
+          startIcon={<ArrowBackIcon />}
+          sx={{ alignSelf: 'flex-start', p: 0 }}
+        >
+          Назад в каталог
+        </Button>
+        <Card variant="outlined">
+          <CardContent sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+            {product.image && (
+              <img
+                src={product.image}
+                alt={product.title}
+                width={260}
+                style={{
+                  objectFit: 'cover',
+                  borderRadius: 8,
+                  backgroundColor: '#f1f5f9'
+                }}
+              />
             )}
-            <h2>{product.title}</h2>
-            <p>{product.description}</p>
-            <p>
-              <strong>Категория:</strong>{' '}
-              {categoryLabels[product.category] || product.category}
-            </p>
-            <p>
-              <strong>Цена:</strong> {formattedPrice}
-            </p>
-            <p>
-              <strong>Рейтинг:</strong> ⭐ {product.rating}
-            </p>
-            <p>
-              <strong>Статус:</strong>{' '}
-              {product.isAvailable ? 'В наличии' : 'Нет в наличии'}
-            </p>
-            <Link className="button-link" to="/order">
-              Оставить заявку
-            </Link>
-          </div>
-        </article>
-      </section>
+            <Stack spacing={1.5} sx={{ flex: 1, minWidth: 240 }}>
+              <Typography component="h2" variant="h5">
+                {product.title}
+              </Typography>
+              <Chip
+                label={categoryLabels[product.category] || product.category}
+                size="small"
+                sx={{ alignSelf: 'flex-start' }}
+              />
+              <Typography>{product.description}</Typography>
+              <Typography variant="h6" component="p">
+                Цена: {formattedPrice}
+              </Typography>
+              <Typography>Рейтинг: ⭐ {product.rating}</Typography>
+              <Typography>
+                Статус: {product.isAvailable ? 'В наличии' : 'Нет в наличии'}
+              </Typography>
+              <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
+                <Button component={Link} to="/order" variant="contained">
+                  Оставить заявку
+                </Button>
+                <Button component={Link} to="/cart" variant="outlined">
+                  Перейти в корзину
+                </Button>
+              </Stack>
+            </Stack>
+          </CardContent>
+        </Card>
+      </Stack>
     </main>
   );
 }

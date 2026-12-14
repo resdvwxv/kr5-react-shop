@@ -1,3 +1,4 @@
+import { Container } from '@mui/material';
 import { Route, Routes } from 'react-router-dom';
 import './App.css';
 import Header from './components/Header';
@@ -12,14 +13,16 @@ function App() {
   return (
     <div className="app">
       <Header />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/catalog" element={<CatalogPage />} />
-        <Route path="/catalog/:productId" element={<ProductPage />} />
-        <Route path="/order" element={<OrderPage />} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <Container maxWidth="lg" sx={{ py: 4 }}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/catalog" element={<CatalogPage />} />
+          <Route path="/catalog/:productId" element={<ProductPage />} />
+          <Route path="/order" element={<OrderPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Container>
     </div>
   );
 }

@@ -1,32 +1,69 @@
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import {
+  AppBar,
+  Badge,
+  Box,
+  Button,
+  Toolbar,
+  Typography
+} from '@mui/material';
 import { NavLink } from 'react-router-dom';
 
 function Header() {
-  const getLinkClassName = ({ isActive }) =>
-    isActive ? 'site-nav__link site-nav__link--active' : 'site-nav__link';
+  // Активный маршрут показываем вариант contained, остальные — text
+  const getButtonVariant = ({ isActive }) => (isActive ? 'contained' : 'text');
 
   return (
-    <header className="site-header">
-      <div className="site-header__inner">
-        <div className="site-header__brand">
-          <h1>Beyond Shop</h1>
-          <p>Учебный интернет-магазин на React. Goods from the Twilight Grove.</p>
-        </div>
-        <nav className="site-nav" aria-label="Основная навигация">
-          <NavLink to="/" className={getLinkClassName} end>
-            Главная
-          </NavLink>
-          <NavLink to="/catalog" className={getLinkClassName}>
-            Каталог
-          </NavLink>
-          <NavLink to="/order" className={getLinkClassName}>
-            Заявка
-          </NavLink>
-          <NavLink to="/cart" className={getLinkClassName}>
-            Корзина
-          </NavLink>
-        </nav>
-      </div>
-    </header>
+    <AppBar position="static">
+      <Toolbar sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+        <Box sx={{ flexGrow: 1 }}>
+          <Typography variant="h6" component="h1">
+            Beyond Shop
+          </Typography>
+          <Typography variant="body2" sx={{ opacity: 0.85 }}>
+            Учебный интернет-магазин на React. Goods from the Twilight Grove.
+          </Typography>
+        </Box>
+        <Button
+          component={NavLink}
+          to="/"
+          end
+          color="inherit"
+          variant={getButtonVariant}
+        >
+          Главная
+        </Button>
+        <Button
+          component={NavLink}
+          to="/catalog"
+          color="inherit"
+          variant={getButtonVariant}
+        >
+          Каталог
+        </Button>
+        <Button
+          component={NavLink}
+          to="/order"
+          color="inherit"
+          variant={getButtonVariant}
+        >
+          Заявка
+        </Button>
+        <Button
+          component={NavLink}
+          to="/cart"
+          color="inherit"
+          variant={getButtonVariant}
+          startIcon={
+            <Badge badgeContent={0} color="secondary">
+              <ShoppingCartIcon />
+            </Badge>
+          }
+        >
+          Корзина
+        </Button>
+      </Toolbar>
+    </AppBar>
   );
 }
 

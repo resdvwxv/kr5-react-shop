@@ -1,11 +1,8 @@
+/* Базовые сбросы в основном выполняет CssBaseline из Material UI.
+   Здесь оставлен только явный box-sizing. */
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  line-height: 1.5;
 }

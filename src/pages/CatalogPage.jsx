@@ -1,3 +1,11 @@
+import {
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Stack,
+  Typography
+} from '@mui/material';
 import { useEffect, useState } from 'react';
 import { getProducts } from '../api/productsApi';
 import CatalogControls from '../components/CatalogControls';
@@ -78,42 +86,44 @@ function CatalogPage() {
 
   if (isLoading) {
     return (
-      <main className="app-main">
-        <section className="catalog-page">
-          <p className="status-message" role="status">
+      <main>
+        <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
+          <CircularProgress />
+          <Typography component="p" role="status">
             Загрузка товаров...
-          </p>
-        </section>
+          </Typography>
+        </Stack>
       </main>
     );
   }
 
   if (error) {
     return (
-      <main className="app-main">
-        <section className="catalog-page">
-          <h2>Не удалось загрузить каталог</h2>
-          <p className="status-message status-message--error">{error}</p>
-          <button className="button-link" type="button" onClick={handleRetry}>
+      <main>
+        <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
+          <Alert severity="error">Не удалось загрузить каталог: {error}</Alert>
+          <Button variant="contained" type="button" onClick={handleRetry}>
             Попробовать снова
-          </button>
-        </section>
+          </Button>
+        </Stack>
       </main>
     );
   }
 
   return (
-    <main className="app-main">
-      <section className="catalog-page">
-        <div className="catalog-page__header">
-          <h2>Каталог товаров</h2>
-          <p>
+    <main>
+      <Stack spacing={3}>
+        <Box>
+          <Typography variant="h4" component="h2" gutterBottom>
+            Каталог товаров
+          </Typography>
+          <Typography>
             Найдено товаров: <strong>{visibleProducts.length}</strong>
-          </p>
-          <p>
+          </Typography>
+          <Typography>
             Добавлено товаров: <strong>{addedCount}</strong>
-          </p>
-        </div>
+          </Typography>
+        </Box>
         <CatalogControls
           searchQuery={searchQuery}
           selectedCategory={selectedCategory}
@@ -126,7 +136,7 @@ function CatalogPage() {
           products={visibleProducts}
           onAddToCart={handleAddToCart}
         />
-      </section>
+      </Stack>
     </main>
   );
 }

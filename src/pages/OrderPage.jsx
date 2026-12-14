@@ -1,3 +1,4 @@
+import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import FormField from '../components/FormField';
 import { validateOrderForm } from '../utils/formValidation';
@@ -15,6 +16,7 @@ function OrderPage() {
   const [formData, setFormData] = useState(initialFormData);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [formMessage, setFormMessage] = useState('');
+  const [messageSeverity, setMessageSeverity] = useState('success');
   // Флаг «черновик прочитан»: до этого момент сохраняющий эффект
   // не пишет в localStorage, иначе он затрёт сохранённый черновик
   // пустым начальным состоянием formData.
@@ -77,27 +79,43 @@ function OrderPage() {
 
     if (!isFormValid) {
       setFormMessage('Проверьте поля формы.');
+      setMessageSeverity('warning');
       return;
     }
 
     // В реальном проекте здесь будет отправка данных на backend API
     console.table(formData);
     setFormMessage('Заявка подготовлена. Данные выведены в консоль.');
+    setMessageSeverity('success');
     localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
     setFormData(initialFormData);
     setIsSubmitted(false);
   }
 
+  function handleResetDraft() {
+    setFormData(initialFormData);
+    setFormMessage('');
+    setIsSubmitted(false);
+    localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
+  }
+
   return (
-    <main className="app-main">
-      <section className="order-page">
-        <div className="order-page__header">
-          <h2>Заявка на консультацию</h2>
-          <p>
+    <main>
+      <Paper component="section" elevation={2} sx={{ p: 3, display: 'grid', gap: 3 }}>
+        <Box>
+          <Typography variant="h5" component="h2" gutterBottom>
+            Заявка на консультацию
+          </Typography>
+          <Typography color="text.secondary">
             Заполните форму. Данные сохраняются как черновик в браузере.
-          </p>
-        </div>
-        <form className="order-form" onSubmit={handleSubmit} noValidate>
+          </Typography>
+        </Box>
+        <Box
+          component="form"
+          onSubmit={handleSubmit}
+          noValidate
+          sx={{ display: 'grid', gap: 2 }}
+        >
           <FormField
             label="Имя"
             name="name"
@@ -133,30 +151,21 @@ function OrderPage() {
             placeholder="Кратко опишите задачу"
             as="textarea"
           />
-          <div className="order-form__actions">
-            <button className="order-form__submit" type="submit">
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <Button variant="contained" type="submit">
               Отправить заявку
-            </button>
-            <button
-              className="order-form__reset"
-              type="button"
-              onClick={() => {
-                setFormData(initialFormData);
-                setFormMessage('');
-                setIsSubmitted(false);
-                localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
-              }}
-            >
+            </Button>
+            <Button variant="outlined" type="button" onClick={handleResetDraft}>
               Очистить черновик
-            </button>
-          </div>
+            </Button>
+          </Stack>
           {formMessage && (
-            <p className="form-message" aria-live="polite">
+            <Alert severity={messageSeverity} aria-live="polite">
               {formMessage}
-            </p>
+            </Alert>
           )}
-        </form>
-      </section>
+        </Box>
+      </Paper>
     </main>
   );
 }
