@@ -1,4 +1,4 @@
-import { categoryLabels } from '../data/products';
+import { categoryLabels } from '../data/categories';
 
 function CatalogControls({
   searchQuery,

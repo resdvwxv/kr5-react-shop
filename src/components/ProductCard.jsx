@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { categoryLabels } from '../data/products';
+import { categoryLabels } from '../data/categories';
 
 function ProductCard({ product, onAddToCart }) {
   const formattedPrice = `${product.price.toLocaleString('ru-RU')} кукичей`;
